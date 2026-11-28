@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Merienda Ya",
+    "slug": "merienda-ya",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.programacion3.meriendaya",
+      "adaptiveIcon": {
+        "backgroundColor": "#0F766E"
+      }
+    }
+  }
+}
+

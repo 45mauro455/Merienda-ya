@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <title>Merienda Ya — Guía Comunitaria de Cafeterías en Formosa Capital</title>
+    <!-- Tipografías Editoriales Minimalistas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Leaflet Maps CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Estilos Minimalistas Terracota & Crema (Responsive Mobile-First) -->
+    <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+    <!-- ====================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR BLANCA                                    -->
+    <!-- ====================================================================== -->
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand-identity" onclick="app.cambiarApartado('inicio')">
+                <div class="brand-emblem">
+                    <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4">
+                        <path d="M7 14h16v7a8 8 0 0 1-16 0v-7Z" />
+                        <path d="M23 16h2.5a3.5 3.5 0 0 1 0 7H23" />
+                        <path d="M5 27h20" stroke-linecap="round" />
+                        <path d="M12 10c0-1.5 1.5-2.5 1.5-4M17 10c0-1.5 1.5-2.5 1.5-4" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">MERIENDA YA</span>
+                    <span class="brand-tagline">Formosa Capital • Comunidad</span>
+                </div>
+            </div>
+
+            <nav class="main-nav">
+                <button class="nav-link active" data-tab="inicio" onclick="app.cambiarApartado('inicio')">
+                    Destacados
+                </button>
+                <button class="nav-link" data-tab="mapa" onclick="app.cambiarApartado('mapa')">
+                    Mapa y Filtros
+                    <span id="navFilterCount" class="nav-pill-count" style="display:none;">0</span>
+                </button>
+                <button class="nav-link" data-tab="favoritos" onclick="app.cambiarApartado('favoritos')">
+                    Guardados (<span id="navFavCount">0</span>)
+                </button>
+                <button class="nav-link" id="desktopNavPanelBtn" data-tab="panel" onclick="app.cambiarApartado('panel')" style="display:none;">
+                    <span id="navPanelLabel">Gestión</span>
+                </button>
+            </nav>
+
+            <div class="header-session">
+                <div class="user-badge" onclick="app.abrirModalAuth('normal')">
+                    <span class="user-dot"></span>
+                    <span id="userName">Sofía Rodríguez</span>
+                    <span id="userRoleBadge" class="user-role-label">Usuario</span>
+                </div>
+                <button class="btn-subtle hide-on-xs" onclick="app.abrirModalAuth('normal')">Iniciar sesión</button>
+                <button class="btn-terracotta-sm" onclick="app.abrirModalAuth('admin')">Admin / Local</button>
+            </div>
+        </div>
+
+        <!-- Franja Angulada Color Terracota -->
+        <div class="terracotta-ribbon">
+            <div class="ribbon-diagonal-accent"></div>
+            <div class="ribbon-inner">
+                <span class="ribbon-item" onclick="app.cambiarApartado('inicio')">ESPACIO PUBLICITARIO</span>
+                <span class="ribbon-item" onclick="app.irAFiltroDirecto('presupuesto')">POR PRESUPUESTO</span>
+                <span class="ribbon-item" onclick="app.irAFiltroDirecto('comidas')">DULCE O SALADO</span>
+                <span class="ribbon-item" onclick="app.irAFiltroDirecto('temperatura')">FRÍO O CALIENTE</span>
+                <span class="ribbon-item" onclick="app.irAFiltroDirecto('wifi')">CONECTIVIDAD WIFI</span>
+                <span class="ribbon-item" onclick="app.irAFiltroDirecto('ninos')">ZONA DE NIÑOS</span>
+                <button class="ribbon-pill-btn" onclick="app.cambiarApartado('mapa')">
+                    Mapa Formosa
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ====================================================================== -->
+    <!-- CONTENEDOR PRINCIPAL DE APARTADOS                                      -->
+    <!-- ====================================================================== -->
+    <main class="main-stage">
+
+        <!-- ================================================================== -->
+        <!-- APARTADO 1: PANTALLA PRINCIPAL — ESPACIO PUBLICITARIO (CARRUSEL 3) -->
+        <!-- ================================================================== -->
+        <section id="tab-inicio" class="stage-view active">
+            <!-- Hero Carrusel de 3 Cafeterías Patrocinadas -->
+            <div class="hero-carousel-wrapper">
+                <div id="heroCarouselSlide" class="hero-slide"></div>
+
+                <!-- Controles Laterales Suaves -->
+                <button class="carousel-arrow prev" onclick="app.prevSlide()" aria-label="Anterior">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <button class="carousel-arrow next" onclick="app.nextSlide()" aria-label="Siguiente">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+
+                <!-- Indicadores inferiores (3 puntos) -->
+                <div id="heroCarouselDots" class="carousel-dots"></div>
+            </div>
+
+            <!-- Sección Editorial Inferior: Galería del Local + Galería de Comidas Estrella -->
+            <div class="editorial-showcase">
+                <div id="editorialCurrentCafe" class="editorial-grid"></div>
+            </div>
+        </section>
+
+        <!-- ================================================================== -->
+        <!-- APARTADO 2: MAPA FORMOSA CAPITAL + RECTÁNGULOS DINÁMICOS DE FILTRO -->
+        <!-- ================================================================== -->
+        <section id="tab-mapa" class="stage-view">
+            <div class="explorer-container">
+                <div class="filters-section-head">
+                    <div>
+                        <span class="eyebrow-label">FORMOSA CAPITAL • FILTROS DINÁMICOS</span>
+                        <h2 class="editorial-title">Personalizá tu búsqueda en el mapa</h2>
+                        <p class="editorial-subtitle">
+                            Tocá cada categoría para configurar tu presupuesto, preferencias de comida o servicios. También podés activar tu ubicación para descubrir cuál tenés más cerca.
+                        </p>
+                    </div>
+                    <div class="filters-head-actions">
+                        <button class="btn-solid-terracotta btn-gps-recommend" onclick="app.detectarUbicacionYRecomendar()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="16" height="16">
+                                <circle cx="12" cy="12" r="3.5"/>
+                                <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke-linecap="round"/>
+                                <circle cx="12" cy="12" r="8"/>
+                            </svg>
+                            <span>Mi ubicación y más cercana</span>
+                        </button>
+                        <div class="minimal-search-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16">
+                                <circle cx="11" cy="11" r="7"></circle>
+                                <path d="M20 20l-3.5-3.5" stroke-linecap="round"></path>
+                            </svg>
+                            <input
+                                type="text"
+                                id="searchInput"
+                                placeholder="Buscar local, calle o plato en Formosa..."
+                                oninput="app.aplicarBusquedaTexto(this.value)"
+                            />
+                        </div>
+                        <button id="btnResetFilters" class="btn-outline-minimal" onclick="app.resetFiltros()" style="display:none;">
+                            Limpiar filtros
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Banner Dinámico de Recomendación Más Cercana por GPS -->
+                <div id="nearestRecommendationBanner" class="nearest-banner" style="display:none;"></div>
+
+                <!-- GRILLA DE RECTÁNGULOS DE CATEGORÍAS DE FILTRO -->
+                <div class="category-rectangles-grid">
+                    <!-- Rectángulo 1: Presupuesto -->
+                    <button class="filter-rectangle" id="rect-presupuesto" onclick="app.abrirConfigCategoria('presupuesto')">
+                        <div class="rect-top">
+                            <span class="rect-number">01</span>
+                            <div class="rect-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <rect x="3" y="6" width="18" height="12" rx="2"/>
+                                    <circle cx="12" cy="12" r="2.5"/>
+                                    <path d="M7 12h.01M17 12h.01" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="rect-body">
+                            <h3>Por Presupuesto</h3>
+                            <p id="status-presupuesto" class="rect-status">Elegir rango de plata</p>
+                        </div>
+                        <div class="rect-footer">
+                            <span>Configurar rango</span>
+                            <span class="rect-arrow">→</span>
+                        </div>
+                    </button>
+
+                    <!-- Rectángulo 2: Comidas y Bebidas (Dulce/Salado, Frío/Caliente) -->
+                    <button class="filter-rectangle" id="rect-comidas" onclick="app.abrirConfigCategoria('comidas')">
+                        <div class="rect-top">
+                            <span class="rect-number">02</span>
+                            <div class="rect-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M4 15h16a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z"/>
+                                    <path d="M6 15c0-4 2.5-7 6-7s6 3 6 7"/>
+                                    <path d="M12 5v3" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="rect-body">
+                            <h3>Comidas y Temperatura</h3>
+                            <p id="status-comidas" class="rect-status">Dulce o salado • Frío o caliente</p>
+                        </div>
+                        <div class="rect-footer">
+                            <span>Elegir preferencias</span>
+                            <span class="rect-arrow">→</span>
+                        </div>
+                    </button>
+
+                    <!-- Rectángulo 3: Conectividad WiFi y Trabajo -->
+                    <button class="filter-rectangle" id="rect-wifi" onclick="app.abrirConfigCategoria('wifi')">
+                        <div class="rect-top">
+                            <span class="rect-number">03</span>
+                            <div class="rect-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M5 12.55a11 11 0 0 1 14.08 0" stroke-linecap="round"/>
+                                    <path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke-linecap="round"/>
+                                    <circle cx="12" cy="19.5" r="1"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="rect-body">
+                            <h3>Con WiFi y Estudio</h3>
+                            <p id="status-wifi" class="rect-status">Conectividad, enchufes y silencio</p>
+                        </div>
+                        <div class="rect-footer">
+                            <span>Configurar espacio</span>
+                            <span class="rect-arrow">→</span>
+                        </div>
+                    </button>
+
+                    <!-- Rectángulo 4: Zona de Niños -->
+                    <button class="filter-rectangle" id="rect-ninos" onclick="app.abrirConfigCategoria('ninos')">
+                        <div class="rect-top">
+                            <span class="rect-number">04</span>
+                            <div class="rect-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <circle cx="12" cy="8" r="4"/>
+                                    <path d="M6 20v-2a6 6 0 0 1 12 0v2" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="rect-body">
+                            <h3>Con Zona de Niños</h3>
+                            <p id="status-ninos" class="rect-status">Área recreativa y menú infantil</p>
+                        </div>
+                        <div class="rect-footer">
+                            <span>Opciones familiares</span>
+                            <span class="rect-arrow">→</span>
+                        </div>
+                    </button>
+
+                    <!-- Rectángulo 5: Vistas y Mejores Espacios -->
+                    <button class="filter-rectangle" id="rect-vistas" onclick="app.abrirConfigCategoria('vistas')">
+                        <div class="rect-top">
+                            <span class="rect-number">05</span>
+                            <div class="rect-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M3 17l6-6 4 4 8-8" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M17 7h4v4" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="rect-body">
+                            <h3>Vistas y Exteriores</h3>
+                            <p id="status-vistas" class="rect-status">Río Paraguay, terraza o jardín</p>
+                        </div>
+                        <div class="rect-footer">
+                            <span>Elegir ambiente</span>
+                            <span class="rect-arrow">→</span>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Barra de Estado de Coincidencias -->
+                <div class="matching-status-bar">
+                    <div class="matching-count-box">
+                        <span id="resultsCounterText" class="matching-title">Mostrando 6 lugares en Formosa Capital</span>
+                        <span id="activeFilterSummaryText" class="matching-subtitle">Tocá cualquier marcador del mapa o tarjeta para ver el apartado del local, su carta virtual y lo que dice la gente</span>
+                    </div>
+                    <div class="matching-controls">
+                        <button class="btn-outline-minimal" onclick="app.abrirComparador()">
+                            Comparar (<span id="compareCount">0</span>)
+                        </button>
+                        <button class="btn-outline-minimal" onclick="app.centrarMapa()">Ver todo Formosa</button>
+                        <select id="sortSelect" class="minimal-select" onchange="app.cambiarOrden(this.value)">
+                            <option value="calificacion">Ordenar: Mejor puntuados</option>
+                            <option value="distancia">Ordenar: Más cercanos a mí</option>
+                            <option value="precio_asc">Ordenar: Menor presupuesto</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Layout Dividido: Mapa Interactivo Formosa + Lista Sincronizada -->
+                <div class="map-and-results-layout">
+                    <div class="map-frame-card">
+                        <div id="map" class="map-canvas"></div>
+                    </div>
+
+                    <div class="matching-list-column">
+                        <div class="column-list-header">
+                            <h4>Lugares que concuerdan</h4>
+                            <span id="listMatchBadge" class="match-pill">6 resultados</span>
+                        </div>
+                        <div id="matchingCardsList" class="matching-cards-scroll"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================== -->
+        <!-- APARTADO 3: LUGARES GUARDADOS / FAVORITOS                          -->
+        <!-- ================================================================== -->
+        <section id="tab-favoritos" class="stage-view">
+            <div class="explorer-container">
+                <div class="filters-section-head">
+                    <div>
+                        <span class="eyebrow-label">COLECCIÓN PERSONAL</span>
+                        <h2 class="editorial-title">Tus cafeterías guardadas</h2>
+                        <p class="editorial-subtitle">Accedé rápidamente a los lugares que seleccionaste en Formosa Capital.</p>
+                    </div>
+                </div>
+                <div id="gridFavoritosContainer" class="clean-cards-grid"></div>
+            </div>
+        </section>
+
+        <!-- ================================================================== -->
+        <!-- APARTADO 4: PANEL DE GESTIÓN (ADMINISTRADOR Y PROPIETARIO LOCAL)   -->
+        <!-- ================================================================== -->
+        <section id="tab-panel" class="stage-view">
+            <div class="explorer-container" id="panelContentContainer"></div>
+        </section>
+    </main>
+
+    <!-- ====================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN INFERIOR PARA MÓVILES (RESPONSIVE MOBILE-FIRST)    -->
+    <!-- ====================================================================== -->
+    <nav class="mobile-bottom-bar">
+        <button class="mob-nav-btn active" data-tab="inicio" onclick="app.cambiarApartado('inicio')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/>
+            </svg>
+            <span>Destacados</span>
+        </button>
+        <button class="mob-nav-btn" data-tab="mapa" onclick="app.cambiarApartado('mapa')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M9 20l-6-3V4l6 3 6-3 6 3v13l-6-3-6 3Z"/>
+                <path d="M9 7v13M15 4v13"/>
+            </svg>
+            <span>Mapa y Filtros</span>
+        </button>
+        <button class="mob-nav-btn" data-tab="favoritos" onclick="app.cambiarApartado('favoritos')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z"/>
+            </svg>
+            <span>Guardados</span>
+        </button>
+        <button class="mob-nav-btn" id="mobileNavPanelBtn" data-tab="panel" onclick="app.cambiarApartado('panel')" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span id="mobileNavPanelLabel">Gestión</span>
+        </button>
+    </nav>
+
+    <!-- ====================================================================== -->
+    <!-- VENTANA MODAL DE CONFIGURACIÓN ÚNICA POR CATEGORÍA DE FILTRO           -->
+    <!-- ====================================================================== -->
+    <div id="modalCategoriaFiltro" class="modal-backdrop" style="display:none;" onclick="app.cerrarModalSiFondo(event, 'modalCategoriaFiltro')">
+        <div class="category-config-modal">
+            <div class="config-modal-header">
+                <div>
+                    <span id="configModalEyebrow" class="eyebrow-label">CATEGORÍA 01</span>
+                    <h3 id="configModalTitle">Configurar Filtro</h3>
+                </div>
+                <button class="btn-close-minimal" onclick="app.cerrarModal('modalCategoriaFiltro')">✕</button>
+            </div>
+            <div id="configModalBody" class="config-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- VENTANA DEL LUGAR AL APRETAR EN EL MAPA                                -->
+    <!-- ====================================================================== -->
+    <div id="modalDetalleNegocio" class="modal-backdrop" style="display:none;" onclick="app.cerrarModalSiFondo(event, 'modalDetalleNegocio')">
+        <div class="place-detail-modal">
+            <button class="btn-close-floating" onclick="app.cerrarModal('modalDetalleNegocio')">✕</button>
+            <div id="detalleNegocioBody"></div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- MODAL VISOR DE CARTA VIRTUAL COMPLETA DEL LOCAL                        -->
+    <!-- ====================================================================== -->
+    <div id="modalCartaVirtual" class="modal-backdrop" style="display:none;" onclick="app.cerrarModalSiFondo(event, 'modalCartaVirtual')">
+        <div class="place-detail-modal virtual-menu-modal">
+            <div class="config-modal-header" style="background:#1D1815; color:#fff;">
+                <div>
+                    <span class="eyebrow-label" style="color:#E8C8B0;">CARTA VIRTUAL INTERACTIVA • MERIENDA YA</span>
+                    <h3 id="cartaVirtualTitle" style="color:#fff;">Carta Digital</h3>
+                </div>
+                <button class="btn-close-minimal" onclick="app.cerrarModal('modalCartaVirtual')">✕</button>
+            </div>
+            <div id="cartaVirtualBody" class="config-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- MODAL COMPARADOR MINIMALISTA DE LOCALES                                -->
+    <!-- ====================================================================== -->
+    <div id="modalComparador" class="modal-backdrop" style="display:none;" onclick="app.cerrarModalSiFondo(event, 'modalComparador')">
+        <div class="place-detail-modal" style="max-width:780px;">
+            <div class="config-modal-header">
+                <div>
+                    <span class="eyebrow-label">COMPARATIVA DE CAFETERÍAS</span>
+                    <h3>Comparar opciones antes de salir</h3>
+                </div>
+                <button class="btn-close-minimal" onclick="app.cerrarModal('modalComparador')">✕</button>
+            </div>
+            <div id="comparadorBody" class="config-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- MODAL SIMPLE PARA AGREGAR O EDITAR PRODUCTO DE LA CARTA                -->
+    <!-- ====================================================================== -->
+    <div id="modalFormProducto" class="modal-backdrop" style="display:none;" onclick="app.cerrarModalSiFondo(event, 'modalFormProducto')">
+        <div class="category-config-modal" style="max-width:520px;">
+            <div class="config-modal-header">
+                <div>
+                    <span class="eyebrow-label">GESTOR DE CARTA Y PRECIOS</span>
+                    <h3 id="formProductoTitle">Añadir Producto a la Carta</h3>
+                </div>
+                <button class="btn-close-minimal" onclick="app.cerrarModal('modalFormProducto')">✕</button>
+            </div>
+            <form id="formProducto" onsubmit="app.guardarProductoSubmit(event)" class="config-modal-body">
+                <input type="hidden" id="prodId" />
+                <input type="hidden" id="prodNegocioId" />
+
+                <div>
+                    <label class="field-label">Nombre del plato, café o bebida</label>
+                    <input type="text" id="prodNombre" class="field-input" required placeholder="Ej. Croissant relleno de pistacho" />
+                </div>
+
+                <div class="grid-2-cols">
+                    <div>
+                        <label class="field-label">Categoría en la Carta</label>
+                        <select id="prodCategoria" class="field-input">
+                            <option value="Cafetería Caliente">Cafetería Caliente</option>
+                            <option value="Bebidas Frías">Bebidas Frías</option>
+                            <option value="Pastelería & Dulces">Pastelería &amp; Dulces</option>
+                            <option value="Salados & Brunch">Salados &amp; Brunch</option>
+                            <option value="Sin TACC / Infantil">Sin TACC / Infantil</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label">Precio ($)</label>
+                        <input type="number" id="prodPrecio" class="field-input" required min="0" step="50" placeholder="Ej. 5400" />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="field-label">Descripción o ingredientes</label>
+                    <textarea id="prodDescripcion" class="field-input" rows="2" placeholder="Ej. Hojaldre de manteca recién horneado con crema de pistacho..."></textarea>
+                </div>
+
+                <div>
+                    <label class="field-label">Fotografía del producto (Subir archivo o pegar enlace URL)</label>
+                    <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+                        <input
+                            type="file"
+                            id="prodImagenFile"
+                            accept="image/*"
+                            class="field-input"
+                            style="padding:7px;"
+                            onchange="app.previsualizarArchivoProducto(this)"
+                        />
+                    </div>
+                    <input
+                        type="text"
+                        id="prodImagenUrl"
+                        class="field-input"
+                        placeholder="O pegá la URL de la foto (https://...)"
+                        oninput="app.actualizarPreviewUrlProducto(this.value)"
+                    />
+                    <div style="display:flex; align-items:center; gap:12px; margin-top:10px; background:#FAF7F2; padding:10px; border-radius:8px; border:1px solid #E6DFD6;">
+                        <img
+                            id="prodPreviewImg"
+                            src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80"
+                            alt="Vista previa"
+                            style="width:62px; height:62px; border-radius:6px; object-fit:cover; flex-shrink:0;"
+                        />
+                        <div style="font-size:11.5px; color:#6E655E;">
+                            <strong style="color:#1D1815; display:block;">Vista previa en la Carta</strong>
+                            Podés subir una foto desde tu dispositivo o usar un enlace web.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-actions-row">
+                    <button type="button" class="btn-outline-minimal" onclick="app.cerrarModal('modalFormProducto')">Cancelar</button>
+                    <button type="submit" class="btn-solid-terracotta" id="btnSubmitProducto">Guardar producto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- MODAL SIMPLE PARA SUBIR FOTOGRAFÍA A LA GALERÍA DEL LOCAL              -->
+    <!-- ====================================================================== -->
+    <div id="modalSubirFoto" class="modal-backdrop" style="display:none;" onclick="app.cerrarModalSiFondo(event, 'modalSubirFoto')">
+        <div class="category-config-modal" style="max-width:460px;">
+            <div class="config-modal-header">
+                <div>
+                    <span class="eyebrow-label">GALERÍA DEL ESTABLECIMIENTO</span>
+                    <h3>Subir Fotografía del Local</h3>
+                </div>
+                <button class="btn-close-minimal" onclick="app.cerrarModal('modalSubirFoto')">✕</button>
+            </div>
+            <form onsubmit="app.guardarFotoLocalSubmit(event)" class="config-modal-body">
+                <input type="hidden" id="fotoNegocioId" />
+                <div>
+                    <label class="field-label">Seleccionar imagen desde tu dispositivo</label>
+                    <input
+                        type="file"
+                        id="fotoLocalFile"
+                        accept="image/*"
+                        class="field-input"
+                        style="padding:7px; margin-bottom:10px;"
+                        onchange="app.previsualizarArchivoFotoLocal(this)"
+                    />
+                    <label class="field-label">O pegar enlace URL de la fotografía</label>
+                    <input
+                        type="text"
+                        id="fotoLocalUrl"
+                        class="field-input"
+                        required
+                        placeholder="https://..."
+                        oninput="document.getElementById('fotoLocalPreview').src = this.value"
+                    />
+                </div>
+                <div style="background:#FAF7F2; padding:10px; border-radius:8px; border:1px solid #E6DFD6; text-align:center;">
+                    <img
+                        id="fotoLocalPreview"
+                        src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=900&q=80"
+                        alt="Vista previa"
+                        style="width:100%; height:150px; object-fit:cover; border-radius:6px;"
+                    />
+                </div>
+                <div class="modal-actions-row">
+                    <button type="button" class="btn-outline-minimal" onclick="app.cerrarModal('modalSubirFoto')">Cancelar</button>
+                    <button type="submit" class="btn-solid-terracotta">Subir a la galería</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- MODAL DE INICIO DE SESIÓN NORMAL Y ADMINISTRADOR / LOCAL               -->
+    <!-- ====================================================================== -->
+    <div id="modalAuth" class="modal-backdrop" style="display:none;" onclick="app.cerrarModalSiFondo(event, 'modalAuth')">
+        <div class="category-config-modal auth-modal-width">
+            <div class="config-modal-header">
+                <div>
+                    <span class="eyebrow-label">ACCESO A LA PLATAFORMA</span>
+                    <h3>Merienda Ya</h3>
+                </div>
+                <button class="btn-close-minimal" onclick="app.cerrarModal('modalAuth')">✕</button>
+            </div>
+
+            <div class="auth-switcher">
+                <button id="authTabNormal" class="auth-tab-btn active" onclick="app.switchAuthTab('normal')">Usuario</button>
+                <button id="authTabAdmin" class="auth-tab-btn" onclick="app.switchAuthTab('admin')">Administrador / Local</button>
+                <button id="authTabRegister" class="auth-tab-btn" onclick="app.switchAuthTab('register')">Crear cuenta</button>
+            </div>
+
+            <div class="config-modal-body">
+                <div id="authPaneNormal">
+                    <p class="auth-helper-text">Iniciá sesión con tu cuenta de comunidad para guardar cafeterías y compartir tus reseñas.</p>
+                    <form onsubmit="app.handleLoginSubmit(event, 'normal')">
+                        <label class="field-label">Correo electrónico</label>
+                        <input type="email" id="loginNormalEmail" class="field-input" value="usuario@meriendaya.com" required />
+
+                        <label class="field-label">Contraseña</label>
+                        <input type="password" id="loginNormalPassword" class="field-input" value="123456" required />
+
+                        <div style="text-align:right; margin-top:6px;">
+                            <button type="button" style="background:none; border:none; color:#B08160; font-size:12px; font-weight:600; cursor:pointer;" onclick="app.switchAuthTab('recover')">
+                                ¿Olvidaste tu contraseña? Recuperar clave
+                            </button>
+                        </div>
+
+                        <button type="submit" class="btn-solid-dark btn-full">Ingresar</button>
+                    </form>
+
+                    <div class="divider-line"><span>o continuar con</span></div>
+
+                    <button type="button" class="btn-outline-minimal btn-full" onclick="app.loginConGoogle()">
+                        Continuar con cuenta de Google
+                    </button>
+                </div>
+
+                <div id="authPaneAdmin" style="display:none;">
+                    <p class="auth-helper-text">Acceso para administradores de la plataforma y propietarios de cafeterías.</p>
+
+                    <div class="quick-demo-credentials">
+                        <button type="button" class="cred-box" onclick="app.rellenarCredenciales('admin@meriendaya.com', 'admin123')">
+                            <strong>Cuenta Administrador</strong>
+                            <span>admin@meriendaya.com</span>
+                        </button>
+                        <button type="button" class="cred-box" onclick="app.rellenarCredenciales('local@meriendaya.com', '123456')">
+                            <strong>Cuenta Propietario Local</strong>
+                            <span>local@meriendaya.com</span>
+                        </button>
+                    </div>
+
+                    <form onsubmit="app.handleLoginSubmit(event, 'admin')">
+                        <label class="field-label">Correo corporativo o administrador</label>
+                        <input type="email" id="loginAdminEmail" class="field-input" value="admin@meriendaya.com" required />
+
+                        <label class="field-label">Contraseña</label>
+                        <input type="password" id="loginAdminPassword" class="field-input" value="admin123" required />
+
+                        <button type="submit" class="btn-solid-terracotta btn-full">Ingresar al Panel</button>
+                    </form>
+                </div>
+
+                <div id="authPaneRegister" style="display:none;">
+                    <form onsubmit="app.handleRegisterSubmit(event)">
+                        <label class="field-label">Nombre completo</label>
+                        <input type="text" id="regNombre" class="field-input" placeholder="Ej. Lucía Fernández" required />
+
+                        <label class="field-label">Correo electrónico</label>
+                        <input type="email" id="regEmail" class="field-input" placeholder="nombre@correo.com" required />
+
+                        <label class="field-label">Contraseña</label>
+                        <input type="password" id="regPassword" class="field-input" placeholder="Mínimo 6 caracteres" required />
+
+                        <label class="field-label">Perfil</label>
+                        <select id="regTipoUsuario" class="field-input">
+                            <option value="usuario">Miembro de la Comunidad</option>
+                            <option value="propietario">Propietario de Cafetería</option>
+                        </select>
+
+                        <button type="submit" class="btn-solid-dark btn-full">Registrarme</button>
+                    </form>
+                </div>
+
+                <!-- Recuperación de Clave (Sección 15 de la Documentación) -->
+                <div id="authPaneRecover" style="display:none;">
+                    <p class="auth-helper-text">Ingresá tu correo electrónico registrado y definí tu nueva contraseña. Se almacenará cifrada mediante hash SHA-256.</p>
+                    <form onsubmit="app.handleRecoverSubmit(event)">
+                        <label class="field-label">Correo electrónico de tu cuenta</label>
+                        <input type="email" id="recEmail" class="field-input" placeholder="usuario@meriendaya.com" required />
+
+                        <label class="field-label">Nueva contraseña</label>
+                        <input type="password" id="recPassword" class="field-input" placeholder="Ingresá tu nueva clave" required />
+
+                        <button type="submit" class="btn-solid-terracotta btn-full">Restablecer contraseña</button>
+                        <button type="button" class="btn-outline-minimal btn-full" onclick="app.switchAuthTab('normal')">Volver al inicio de sesión</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- MODAL CREAR / EDITAR LOCAL EN FORMOSA CAPITAL (CON SELECTOR DE MAPA)   -->
+    <!-- ====================================================================== -->
+    <div id="modalFormNegocio" class="modal-backdrop" style="display:none;" onclick="app.cerrarModalSiFondo(event, 'modalFormNegocio')">
+        <div class="category-config-modal" style="max-width:660px;">
+            <div class="config-modal-header">
+                <div>
+                    <span class="eyebrow-label">GESTIÓN DE ESTABLECIMIENTO EN FORMOSA</span>
+                    <h3 id="formNegocioTitle">Registrar o Editar Cafetería</h3>
+                </div>
+                <button class="btn-close-minimal" onclick="app.cerrarModal('modalFormNegocio')">✕</button>
+            </div>
+            <form id="formNegocio" onsubmit="app.guardarNegocioSubmit(event)" class="config-modal-body">
+                <input type="hidden" id="negId" />
+                <div class="grid-2-cols">
+                    <div>
+                        <label class="field-label">Nombre del Local</label>
+                        <input type="text" id="negNombre" class="field-input" required placeholder="Ej. Café de la Plaza" />
+                    </div>
+                    <div>
+                        <label class="field-label">Categoría</label>
+                        <select id="negTipo" class="field-input">
+                            <option value="Cafetería">Cafetería</option>
+                            <option value="Pastelería">Pastelería</option>
+                            <option value="Restaurante">Restaurante</option>
+                            <option value="Casa de Té">Casa de Té</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2-cols">
+                    <div>
+                        <label class="field-label">Dirección en Formosa Capital</label>
+                        <input type="text" id="negDireccion" class="field-input" required placeholder="Ej. Av. 25 de Mayo 720, Formosa" />
+                    </div>
+                    <div>
+                        <label class="field-label">Horario</label>
+                        <input type="text" id="negHorario" class="field-input" value="08:00 - 21:30 hs" />
+                    </div>
+                </div>
+
+                <div class="grid-2-cols">
+                    <div>
+                        <label class="field-label">Precio Promedio por Persona ($)</label>
+                        <input type="number" id="negPrecioPromedio" class="field-input" value="5200" required />
+                    </div>
+                    <div>
+                        <label class="field-label">Nivel de Presupuesto</label>
+                        <select id="negRangoPrecio" class="field-input">
+                            <option value="$">$ Económico</option>
+                            <option value="$$" selected>$$ Moderado</option>
+                            <option value="$$$">$$$ Especial</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2-cols">
+                    <div>
+                        <label class="field-label">Especialidad Gastronómica</label>
+                        <select id="negTipoComida" class="field-input">
+                            <option value="Cafetería de Especialidad">Cafetería de Especialidad</option>
+                            <option value="Pastelería & Tortas">Pastelería & Tortas</option>
+                            <option value="Brunch & Salados">Brunch & Salados</option>
+                            <option value="Panadería Artesanal">Panadería Artesanal</option>
+                            <option value="Sin TACC / Celíacos">Sin TACC / Celíacos</option>
+                            <option value="Churrería & Chocolatería">Churrería & Chocolatería</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label">Tipo de Vista</label>
+                        <select id="negVista" class="field-input">
+                            <option value="Jardín / Patio Arbolado">Jardín / Patio Arbolado</option>
+                            <option value="Vista al Río / Lago">Vista al Río / Lago</option>
+                            <option value="Terraza / Rooftop">Terraza / Rooftop</option>
+                            <option value="Vista al Parque">Vista al Parque</option>
+                            <option value="Balcón & Vereda">Balcón & Vereda</option>
+                            <option value="Interior Acogedor / Vintage">Interior Acogedor / Vintage</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Coordenadas con selector rápido de zonas de Formosa o pegado desde Google Maps -->
+                <div class="coords-helper-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span class="config-group-label" style="margin:0;">Ubicación GPS en Formosa Capital (Latitud y Longitud)</span>
+                        <button type="button" class="btn-outline-minimal" style="padding:4px 10px; font-size:11px;" onclick="app.elegirPuntoEnMapa()">
+                            Seleccionar tocando el mapa
+                        </button>
+                    </div>
+                    <p style="font-size:11.5px; color:#6E655E; margin-bottom:8px;">
+                        En Google Maps hacé clic derecho sobre el local real, copiá el primer par de números (ej: <code>-26.1835, -58.1705</code>) y pegalo acá:
+                    </p>
+                    <input
+                        type="text"
+                        id="negCoordsPaste"
+                        class="field-input"
+                        placeholder="Pegar coordenadas juntas acá (ej: -26.1835, -58.1705)"
+                        oninput="app.parsearCoordenadasPegadas(this.value)"
+                        style="margin-bottom:8px;"
+                    />
+                    <div class="grid-2-cols">
+                        <div>
+                            <label class="field-label" style="margin-top:0;">Latitud</label>
+                            <input type="number" step="any" id="negLatitud" class="field-input" value="-26.1849" required />
+                        </div>
+                        <div>
+                            <label class="field-label" style="margin-top:0;">Longitud</label>
+                            <input type="number" step="any" id="negLongitud" class="field-input" value="-58.1731" required />
+                        </div>
+                    </div>
+                </div>
+
+                <label class="field-label">URL Imagen Principal</label>
+                <input type="url" id="negImagen" class="field-input" />
+
+                <label class="field-label">Descripción</label>
+                <textarea id="negDescripcion" class="field-input" rows="2" required></textarea>
+
+                <div class="check-options-grid">
+                    <label class="clean-check"><input type="checkbox" id="negWifi" checked /> <span>Con WiFi</span></label>
+                    <label class="clean-check"><input type="checkbox" id="negNinos" /> <span>Zona de Niños</span></label>
+                    <label class="clean-check"><input type="checkbox" id="negPet" checked /> <span>Pet Friendly</span></label>
+                    <label class="clean-check"><input type="checkbox" id="negAire" checked /> <span>Aire Libre</span></label>
+                    <label class="clean-check"><input type="checkbox" id="negSinTacc" /> <span>Sin TACC</span></label>
+                    <label class="clean-check"><input type="checkbox" id="negPublicidad" /> <span>Carrusel Publicitario Inicio</span></label>
+                </div>
+
+                <div class="official-box-config">
+                    <label class="clean-check" style="margin-bottom:8px;">
+                        <input type="checkbox" id="negMostrarApartado" checked />
+                        <strong>Mostrar Apartado Oficial del Local al abrir en el mapa</strong>
+                    </label>
+                    <label class="clean-check" style="margin-bottom:8px;">
+                        <input type="checkbox" id="negCartaVirtual" checked />
+                        <strong>Habilitar Carta Virtual Completa (Servicio Digital Merienda Ya)</strong>
+                    </label>
+                    <label class="field-label">Mensaje Oficial del Local</label>
+                    <input type="text" id="negMensajeLocal" class="field-input" />
+                    <label class="field-label">Promoción o Beneficio</label>
+                    <input type="text" id="negPromocion" class="field-input" />
+                </div>
+
+                <div class="modal-actions-row">
+                    <button type="button" class="btn-outline-minimal" onclick="app.cerrarModal('modalFormNegocio')">Cancelar</button>
+                    <button type="submit" class="btn-solid-terracotta">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- App JS -->
+    <script src="/app.js"></script>
+</body>
+</html>
