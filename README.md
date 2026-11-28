@@ -42,7 +42,7 @@ npx expo start
 2. **Tipo de Establecimiento**: `Cafetería`, `Restaurante`, `Pastelería`, `Casa de Té`.
 3. **Tipos de Comidas y Merienda**: `Cafetería de Especialidad`, `Pastelería & Tortas`, `Salados`, `Panadería Artesanal`, `Sin TACC / Celíacos`, `Churrería & Chocolatería`.
 4. **Tipo de Vista**: `Vista al Río / Lago`, `Terraza / Rooftop`, `Jardín / Patio Arbolado`, `Vista al Parque`, `Balcón & Vereda`, `Interior Acogedor / Vintage`.
-5. **Mejores Espacios y Ambiente**: `Cowork & Estudio`, `Silencioso / Lectura`, `Romántico / Citas`, `Familiar con Patio`, `Grupos & Amigos`.
+5. **Mejores Espacios y Ambiente**: `trabajo & Estudio`, `Silencioso / Lectura`, `Romántico / Citas`, `Familiar con Patio`, `Grupos & Amigos`.
 6. **Servicios y Comodidades**:
    - 📶 **Tiene WiFi rápido y enchufes**
    - 🧸 **Zona de Niños / Pelotero**
