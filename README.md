@@ -40,7 +40,7 @@ npx expo start
 ## 🎛️ Fortaleza Principal: Sistema de Filtros de Comunidad
 1. **Presupuesto**: Por rango (`$` Económico, `$$` Moderado, `$$$` Premium) y control deslizable de tope máximo en pesos por persona.
 2. **Tipo de Establecimiento**: `Cafetería`, `Restaurante`, `Pastelería`, `Casa de Té`.
-3. **Tipos de Comidas y Merienda**: `Cafetería de Especialidad`, `Pastelería & Tortas`, `Brunch & Salados`, `Panadería Artesanal`, `Sin TACC / Celíacos`, `Churrería & Chocolatería`.
+3. **Tipos de Comidas y Merienda**: `Cafetería de Especialidad`, `Pastelería & Tortas`, `Salados`, `Panadería Artesanal`, `Sin TACC / Celíacos`, `Churrería & Chocolatería`.
 4. **Tipo de Vista**: `Vista al Río / Lago`, `Terraza / Rooftop`, `Jardín / Patio Arbolado`, `Vista al Parque`, `Balcón & Vereda`, `Interior Acogedor / Vintage`.
 5. **Mejores Espacios y Ambiente**: `Cowork & Estudio`, `Silencioso / Lectura`, `Romántico / Citas`, `Familiar con Patio`, `Grupos & Amigos`.
 6. **Servicios y Comodidades**:
